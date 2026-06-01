@@ -89,123 +89,6 @@ def get_reservations(
         )
 
 
-@router.get("/{reservation_id}", response_model=ReservationRead)
-def get_reservation(reservation_id: int, db: Session = Depends(get_db)):
-    """
-    Obtiene una reserva específica por su ID.
-    """
-    try:
-        service = ReservationService(db)
-        reservation = service.get_reservation_by_id(reservation_id)
-        
-        if not reservation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Reserva no encontrada"
-            )
-        
-        return reservation
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Error obteniendo reserva: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Error interno al obtener la reserva"
-        )
-
-
-@router.put("/{reservation_id}", response_model=ReservationRead)
-def update_reservation(
-    reservation_id: int,
-    reservation_update: ReservationUpdate,
-    db: Session = Depends(get_db)
-):
-    """
-    Actualiza una reserva existente.
-    """
-    try:
-        service = ReservationService(db)
-        updated_reservation = service.update_reservation(reservation_id, reservation_update)
-        
-        if not updated_reservation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Reserva no encontrada"
-            )
-        
-        return updated_reservation
-        
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Error actualizando reserva: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Error interno al actualizar la reserva"
-        )
-
-
-@router.delete("/{reservation_id}")
-def delete_reservation(reservation_id: int, db: Session = Depends(get_db)):
-    """
-    Cancela una reserva (soft delete).
-    """
-    try:
-        service = ReservationService(db)
-        success = service.cancel_reservation(reservation_id)
-        
-        if not success:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Reserva no encontrada"
-            )
-        
-        return {"message": "Reserva cancelada correctamente"}
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Error cancelando reserva: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Error interno al cancelar la reserva"
-        )
-
-
-@router.post("/{reservation_id}/confirm")
-def confirm_reservation(reservation_id: int, db: Session = Depends(get_db)):
-    """
-    Confirma una reserva.
-    """
-    try:
-        service = ReservationService(db)
-        success = service.confirm_reservation(reservation_id)
-        
-        if not success:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Reserva no encontrada o no está en estado programado"
-            )
-        
-        return {"message": "Reserva confirmada correctamente"}
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Error confirmando reserva: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Error interno al confirmar la reserva"
-        )
-
-
 @router.get("/client/phone/{phone}", response_model=List[ReservationRead])
 def get_reservations_by_phone(phone: str, db: Session = Depends(get_db)):
     """
@@ -423,3 +306,120 @@ def export_reservations_excel(
     except Exception as e:
         print(f"Error exportando Excel: {e}")
         raise HTTPException(status_code=500, detail="Error al exportar Excel")
+
+
+@router.get("/{reservation_id}", response_model=ReservationRead)
+def get_reservation(reservation_id: int, db: Session = Depends(get_db)):
+    """
+    Obtiene una reserva específica por su ID.
+    """
+    try:
+        service = ReservationService(db)
+        reservation = service.get_reservation_by_id(reservation_id)
+        
+        if not reservation:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Reserva no encontrada"
+            )
+        
+        return reservation
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error obteniendo reserva: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error interno al obtener la reserva"
+        )
+
+
+@router.put("/{reservation_id}", response_model=ReservationRead)
+def update_reservation(
+    reservation_id: int,
+    reservation_update: ReservationUpdate,
+    db: Session = Depends(get_db)
+):
+    """
+    Actualiza una reserva existente.
+    """
+    try:
+        service = ReservationService(db)
+        updated_reservation = service.update_reservation(reservation_id, reservation_update)
+        
+        if not updated_reservation:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Reserva no encontrada"
+            )
+        
+        return updated_reservation
+        
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error actualizando reserva: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error interno al actualizar la reserva"
+        )
+
+
+@router.delete("/{reservation_id}")
+def delete_reservation(reservation_id: int, db: Session = Depends(get_db)):
+    """
+    Cancela una reserva (soft delete).
+    """
+    try:
+        service = ReservationService(db)
+        success = service.cancel_reservation(reservation_id)
+        
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Reserva no encontrada"
+            )
+        
+        return {"message": "Reserva cancelada correctamente"}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error cancelando reserva: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error interno al cancelar la reserva"
+        )
+
+
+@router.post("/{reservation_id}/confirm")
+def confirm_reservation(reservation_id: int, db: Session = Depends(get_db)):
+    """
+    Confirma una reserva.
+    """
+    try:
+        service = ReservationService(db)
+        success = service.confirm_reservation(reservation_id)
+        
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Reserva no encontrada o no está en estado programado"
+            )
+        
+        return {"message": "Reserva confirmada correctamente"}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error confirmando reserva: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error interno al confirmar la reserva"
+        )
